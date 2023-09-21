@@ -1,0 +1,717 @@
+{
+    "$schema": "http://json-schema.org/schema",
+    "title": "RateRL Framework json schema. ",
+    "description": "A schema to validate the config.json file. Use https://json-editor.github.io/json-editor/ for a GUI of this schema.",
+    "type": "object",
+    "properties": {
+        "StartScript": {
+            "description": "All configs related to the Start Script",
+            "type": "object",
+            "properties": {
+                "start": {
+                    "type": "string",
+                    "description": "Start Agent or just simple simulation.",
+                    "enum": [
+                        "sim",
+                        "agent"
+                    ],
+                    "default": "sim"
+                },
+                "simFile": {
+                    "type": "string",
+                    "description": "Name of ns3 simulation script (without the .cc)."
+                },
+                "debugLevel": {
+                    "type": "string",
+                    "description": "Debug level for start_script.py - Source: https://docs.python.org/3/library/logging.html",
+                    "default": "INFO",
+                    "enum": [
+                        "CRITICAL",
+                        "ERROR",
+                        "WARNING",
+                        "INFO",
+                        "DEBUG",
+                        "NOTSET"
+                    ]
+                }
+            },
+            "required": [
+                "start",
+                "debugLevel"
+            ]
+        },
+        "Agent": {
+            "description": "All configs related to the Agent",
+            "type": "object",
+            "properties": {
+                "newPolicy": {
+                    "type": "boolean",
+                    "description": "If true, deletes existing policy and starts new one.",
+                    "default": "false"
+                },
+                "logSteps": {
+                    "type": "boolean",
+                    "description": "If true, prints step information to a .csv file.",
+                    "default": "false"
+                },
+                "actionDebug": {
+                    "type": "boolean",
+                    "description": "If true, prints to stdout the action/observation/reward.",
+                    "default": "false"
+                },
+                "debugLevel": {
+                    "type": "string",
+                    "description": "Debug level for agent.py - Source: https://docs.python.org/3/library/logging.html",
+                    "default": "INFO",
+                    "enum": [
+                        "CRITICAL",
+                        "ERROR",
+                        "WARNING",
+                        "INFO",
+                        "DEBUG",
+                        "NOTSET"
+                    ]
+                },
+                "hyperParameters": {
+                    "type": "object",
+                    "description": "Holds the hyper parameter configuration for the agent.",
+                    "properties": {
+                        "fullyConnectedLayer": {
+                            "type": "string",
+                            "description": "Format: number of neurons per layer, split with \",\".",
+                            "default": "32,32"
+                        },
+                        "numEvalEpisodes": {
+                            "type": "integer",
+                            "description": "Number of evaluation episodes.",
+                            "default": 1,
+                            "minimum": 1,
+                            "maximum": 99
+                        },
+                        "numTrainEpisodes": {
+                            "type": "integer",
+                            "description": "Number of train episodes.",
+                            "default": 1,
+                            "minimum": 1,
+                            "maximum": 99
+                        },
+                        "replayBufferMaxLength": {
+                            "type": "integer",
+                            "description": "Length of replay buffer.",
+                            "default": 1000000,
+                            "minimum": 100,
+                            "maximum": 10000000
+                        },
+                        "batchSize": {
+                            "type": "integer",
+                            "description": "Batch Size (power of 2 numbers).",
+                            "default": 64,
+                            "minimum": 2,
+                            "maximum": 2048
+                        },
+                        "learningRate": {
+                            "type": "number",
+                            "description": "Learning Rate.",
+                            "default": 0.01,
+                            "minimum": 0,
+                            "maximum": 1
+                        },
+                        "discount": {
+                            "type": "number",
+                            "description": "Discount factor.",
+                            "default": 0.5,
+                            "minimum": 0,
+                            "maximum": 1
+                        },
+                        "epsilon": {
+                            "type": "object",
+                            "description": "Epsilon related configurations.",
+                            "properties": {
+                                "decaySteps": {
+                                    "type": "integer",
+                                    "description": "Decay Steps.",
+                                    "default": 12000,
+                                    "minimum": 1,
+                                    "maximum": 1000000
+                                },
+                                "finalValue": {
+                                    "type": "number",
+                                    "description": "Final Value of Epsilon (after decay period).",
+                                    "default": 0.1,
+                                    "minimum": 0,
+                                    "maximum": 1
+                                },
+                                "evalValue": {
+                                    "type": "number",
+                                    "description": "Value to use in evaluation (no decay).",
+                                    "default": 0,
+                                    "minimum": 0,
+                                    "maximum": 1
+                                }
+                            },
+                            "required": [
+                                "decaySteps",
+                                "finalValue",
+                                "evalValue"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "fullyConnectedLayer",
+                        "numEvalEpisodes",
+                        "numTrainEpisodes",
+                        "replayBufferMaxLength",
+                        "batchSize",
+                        "learningRate",
+                        "discount",
+                        "epsilon"
+                    ]
+                }
+            },
+            "required": [
+                "newPolicy",
+                "logSteps",
+                "actionDebug",
+                "hyperParameters",
+                "debugLevel"
+            ]
+        },
+        "Gym": {
+            "description": "All configs related to the Gym",
+            "type": "object",
+            "properties": {
+                "logLevels": {
+                    "type": "object",
+                    "description": "Configuration of Gym log levels.",
+                    "properties": {
+                        "ERROR": {
+                            "type": "boolean",
+                            "description": "If true, ERROR logs are enabled.",
+                            "default": "true"
+                        },
+                        "WARN": {
+                            "type": "boolean",
+                            "description": "If true, WARN logs are enabled.",
+                            "default": "true"
+                        },
+                        "INFO": {
+                            "type": "boolean",
+                            "description": "If true, INFO logs are enabled.",
+                            "default": "true"
+                        },
+                        "DEBUG": {
+                            "type": "boolean",
+                            "description": "If true, DEBUG logs are enabled.",
+                            "default": "true"
+                        }
+                    },
+                    "required": [
+                        "ERROR",
+                        "WARN",
+                        "INFO",
+                        "DEBUG"
+                    ]
+                },
+                "bypass": {
+                    "type": "boolean",
+                    "description": "If true, Does not execute actions in NS-3 Sim. (When using traditional RA Algs.",
+                    "default": "true"
+                },
+                "version": {
+                    "type": "string",
+                    "description": "Versions of DRL algorithm",
+                    "default": "dara",
+                    "enum": [
+                        "dara",
+                        "mydrl-la",
+                        "drl-la",
+                        "dara-to"
+                    ]
+                },
+                "decisionInterval": {
+                    "type": "number",
+                    "description": "Time in seconds between RL loops.",
+                    "default": 0.1,
+                    "minimum": 0,
+                    "maximum": 10
+                },
+                "drl-la": {
+                    "type": "object",
+                    "description": "Configuration for Heber version of DARA.",
+                    "properties": {
+                        "rCoef": {
+                            "type": "number",
+                            "description": "Data Rate coefficient in reward function.",
+                            "default": 0.51,
+                            "minimum": 0,
+                            "maximum": 1
+                        },
+                        "giCoef": {
+                            "type": "number",
+                            "description": "Guard Interval coefficient in reward function.",
+                            "default": 0.39,
+                            "minimum": 0,
+                            "maximum": 1
+                        },
+                        "cbCoef": {
+                            "type": "number",
+                            "description": "Channel Bandwidth coefficient in reward function.",
+                            "default": 0.1,
+                            "minimum": 0,
+                            "maximum": 1
+                        }
+                    },
+                    "required": [
+                        "rCoef",
+                        "giCoef",
+                        "cbCoef"
+                    ]
+                }
+            },
+            "required": [
+                "bypass",
+                "version",
+                "decisionInterval",
+                "drl-la"
+            ]
+        },
+        "ns3Sim": {
+            "description": "All configs related to the Simulation",
+            "type": "object",
+            "properties": {
+                "logLevels": {
+                    "type": "object",
+                    "description": "Configuration of sim log levels.",
+                    "properties": {
+                        "ERROR": {
+                            "type": "boolean",
+                            "description": "If true, ERROR logs are enabled.",
+                            "default": "true"
+                        },
+                        "WARN": {
+                            "type": "boolean",
+                            "description": "If true, WARN logs are enabled.",
+                            "default": "true"
+                        },
+                        "INFO": {
+                            "type": "boolean",
+                            "description": "If true, INFO logs are enabled.",
+                            "default": "true"
+                        },
+                        "DEBUG": {
+                            "type": "boolean",
+                            "description": "If true, DEBUG logs are enabled.",
+                            "default": "true"
+                        }
+                    },
+                    "required": [
+                        "ERROR",
+                        "WARN",
+                        "INFO",
+                        "DEBUG"
+                    ]
+                },
+                "defaultValues": {
+                    "type": "object",
+                    "description": "Default values used in NS-3.",
+                    "properties": {
+                        "nodes": {
+                            "type": "integer",
+                            "description": "Number of nodes in simulation.",
+                            "default": 2,
+                            "minimum": 2,
+                            "maximum": 2
+                        },
+                        "nodeID": {
+                            "type": "object",
+                            "description": "Node IDs related to a specific role in the simulation.",
+                            "properties": {
+                                "drl": {
+                                    "type": "integer",
+                                    "description": "Node ID to be used with the DRL algorithm.",
+                                    "default": 0,
+                                    "minimum": 0
+                                },
+                                "tx": {
+                                    "type": "integer",
+                                    "description": "Node ID to be used for the TX node.",
+                                    "default": 0,
+                                    "minimum": 0
+                                },
+                                "rx": {
+                                    "type": "integer",
+                                    "description": "Node ID to be used for the RX node.",
+                                    "default": 1,
+                                    "minimum": 0
+                                },
+                                "relay": {
+                                    "type": "integer",
+                                    "description": "Node ID to be used for the Relay node.",
+                                    "default": 2,
+                                    "minimum": 0
+                                }
+                            },
+                            "required": [
+                                "drl",
+                                "tx",
+                                "rx",
+                                "relay"
+                            ]
+                        },
+                        "simDuration": {
+                            "type": "integer",
+                            "description": "Duration in seconds of the NS-3 Simulation.",
+                            "default": 60,
+                            "minimum": 3
+                        },
+                        "udpDataRate": {
+                            "type": "string",
+                            "description": "UDP data rate to be used in the Application. Must Follow the format <number>Mbps",
+                            "default": "75Mbps"
+                        },
+                        "udpDataRateList": {
+                            "type": "array",
+                            "description": "UDP data rate (Must Follow the format <number>Mbps) to be transmitted from each FAP.",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "txpower": {
+                            "type": "integer",
+                            "description": "Transmission power of the nodes.",
+                            "default": 20,
+                            "minimum": 0
+                        },
+                        "antennaGain": {
+                            "type": "integer",
+                            "description": "Antenna gains of the nodes.",
+                            "default": 0,
+                            "minimum": 0
+                        },
+                        "channelBW": {
+                            "type": "integer",
+                            "description": "ChannelBandwidth in MHz.",
+                            "default": 20,
+                            "enum": [
+                                20,
+                                40,
+                                80,
+                                160
+                            ]
+                        },
+                        "freqMHz": {
+                            "type": "integer",
+                            "description": "Channel frequency in MHz. Must follow the standard available channels.",
+                            "default": 5180,
+                            "minimum": 0
+                        },
+                        "ricianKfactordB": {
+                            "type": "integer",
+                            "description": "Rician k factor in decibels (dB).",
+                            "default": 13,
+                            "minimum": 0
+                        },
+                        "simSeed": {
+                            "type": "integer",
+                            "description": "Simulation Seed.",
+                            "default": 1,
+                            "minimum": 0
+                        },
+                        "simRun": {
+                            "type": "integer",
+                            "description": "Simulation Run.",
+                            "default": 1,
+                            "minimum": 0
+                        },
+                        "openGymPort": {
+                            "type": "integer",
+                            "description": "Local port used to open ns-3 sim. Use different ports for paralel simulations.",
+                            "default": 5555,
+                            "minimum": 0
+                        }
+                    },
+                    "required": [
+                        "nodes",
+                        "nodeID",
+                        "simDuration",
+                        "udpDataRate",
+                        "udpDataRateList",
+                        "txpower",
+                        "antennaGain",
+                        "channelBW",
+                        "freqMHz",
+                        "ricianKfactordB",
+                        "simSeed",
+                        "simRun",
+                        "openGymPort"
+                    ]
+                },
+                "configSim": {
+                    "type": "object",
+                    "description": "Configuration of simulation features.",
+                    "properties": {
+                        "simType": {
+                            "type": "string",
+                            "description": "Simulation type.",
+                            "enum": [
+                                "eval",
+                                "train"
+                            ],
+                            "default": "eval"
+                        },
+                        "raAlg": {
+                            "type": "string",
+                            "description": "Rate Adaptation algorithm.",
+                            "enum": [
+                                "drl",
+                                "id",
+                                "min",
+                                "fixed",
+                                "lupo"
+                            ],
+                            "default": "id"
+                        },
+                        "mobility": {
+                            "type": "object",
+                            "description": "Configuration of node mobility related parameters.",
+                            "properties": {
+                                "mobModel": {
+                                    "type": "string",
+                                    "description": "Mobility Model.",
+                                    "enum": [
+                                        "const",
+                                        "random",
+                                        "moveaway",
+                                        "waypoint",
+                                        "rwaypoint",
+                                        "fapsota"
+                                    ],
+                                    "default": "const"
+                                },
+                                "initPosType": {
+                                    "type": "string",
+                                    "description": "Initial position type.",
+                                    "enum": [
+                                        "manual",
+                                        "random"
+                                    ],
+                                    "default": "manual"
+                                },
+                                "initManual": {
+                                    "type": "array",
+                                    "description": "Initial positions for each node when using MANUAL initPosType.",
+                                    "items": {
+                                        "type": "array",
+                                        "description": "3D position Array (x,y,z).",
+                                        "items": {
+                                            "type": "number"
+                                        }
+                                    }
+                                },
+                                "maxRandom": {
+                                    "type": "array",
+                                    "description": "Bound valid positions (x,y,z) within their Maximum values.",
+                                    "items": {
+                                        "type": "number"
+                                    },
+                                "maxVelocity": {
+                                    "type": "integer",
+                                    "description": "Maximum node velocity in meters/second.",
+                                    "default": 14,
+                                    "minimum": 1
+                                    },
+                                "changeFrequency": {
+                                    "type": "integer",
+                                    "description": "Time in seconds between each node movement update.",
+                                    "default": 10,
+                                    "minimum": 1
+                                    }
+                                }
+                            },
+                            "required": [
+                                "mobModel",
+                                "initPosType",
+                                "initManual",
+                                "maxRandom",
+
+                                "changeFrequency"
+                            ]
+                        },
+                        "wifiStandard": {
+                            "type": "string",
+                            "description": "Wi-fi Standard.",
+                            "enum": [
+                                "a",
+                                "n",
+                                "ac"
+                            ],
+                            "default": "n"
+                        },
+                        "trafficProtocol": {
+                            "type": "string",
+                            "description": "Traffic application protocol.",
+                            "enum": [
+                                "udp",
+                                "tcp"
+                            ],
+                            "default": "udp"
+                        },
+                        "fixedMCS": {
+                            "type": "integer",
+                            "description": "Fixed value to use with constant rate wifi manager.",
+                            "default": 0,
+                            "minimum": 0,
+                            "maximum": 7
+                        },
+                        "propagationLoss": {
+                            "type": "string",
+                            "description": "Propagation loss model used.",
+                            "default": "friis",
+                            "enum": [
+                                "friis",
+                                "fixedrss",
+                                "rician"
+                            ]
+                        },
+                        "enableFrameAggregation": {
+                            "type": "boolean",
+                            "description": "If true, configures Frame Aggregation.",
+                            "default": "false"
+                        },
+                        "enableProbingApp": {
+                            "type": "boolean",
+                            "description": "If true, configures probing app.",
+                            "default": "false"
+                        },
+                        "enableFlowMonitor": {
+                            "type": "boolean",
+                            "description": "If true, configures Flow Monitor.",
+                            "default": "false"
+                        },
+                        "enableGym": {
+                            "type": "boolean",
+                            "description": "If true, configure Gym. If simulation starts from Agent.py, this should always be true",
+                            "default": "false"
+                        },
+                        "genPCAP": {
+                            "type": "boolean",
+                            "description": "If true, Generates .pcap files.",
+                            "default": "false"
+                        },
+                        "path": {
+                            "type": "string",
+                            "description": "Path. Format: /scratch/<working_folder>/",
+                            "default": "/scratch/raterl/"
+                        },
+                        "ofdmDataRates": {
+                            "type": "array",
+                            "description": "WifiMode strings to be used with IEEE 802.11a. - Do not change.",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "htDataRates": {
+                            "type": "array",
+                            "description": "WifiMode strings to be used with IEEE 802.11n. - Do not change.",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "vhtDataRates": {
+                            "type": "array",
+                            "description": "WifiMode strings to be used with IEEE 802.11ac. - Do not change.",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "GuardInterval": {
+                            "type": "array",
+                            "description": "Available GI configuration alternatives for IEEE 802.11n/ac. - Do not change.",
+                            "items": {
+                                "type": "integer"
+                            }
+                        },
+                        "ChannelBandwidth": {
+                            "type": "array",
+                            "description": "Available CB configuration alternatives for IEEE 802.11n/ac. - Do not change.",
+                            "items": {
+                                "type": "integer"
+                            }
+                        }
+                    },
+                    "required": [
+                        "simType",
+                        "raAlg",
+                        "mobility",
+                        "wifiStandard",
+                        "trafficProtocol",
+                        "fixedMCS",
+                        "propagationLoss",
+                        "enableFrameAggregation",
+                        "enableProbingApp",
+                        "enableFlowMonitor",
+                        "genPCAP",
+                        "path",
+                        "ofdmDataRates",
+                        "htDataRates",
+                        "vhtDataRates",
+                        "GuardInterval",
+                        "ChannelBandwidth"
+                    ]
+                },
+                "monitor":{
+                    "type": "object",
+                    "description": "Configuration of monitor function.",
+                    "properties": {
+                    "frequency": {
+                        "type": "number",
+                        "description": "How many seconds until Monitor is called again.",
+                        "default": "1",
+                        "minimum": 0
+                    },
+                    "throughput": {
+                        "type": "boolean",
+                        "description": "If true, monitors Throughput.",
+                        "default": "true"
+                    },
+                    "positions": {
+                        "type": "boolean",
+                        "description": "If true, monitors node positions.",
+                        "default": "true"
+                    },
+                    "distances": {
+                        "type": "boolean",
+                        "description": "If true, monitors node distances to FGW.",
+                        "default": "true"
+                    },
+                    "nlinks": {
+                        "type": "integer",
+                        "description": "Number of throughput links.",
+                        "default": 1,
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "frequency",
+                    "throughput",
+                    "positions",
+                    "distances",
+                    "nlinks"
+                ]
+            }
+            },
+            "required": [
+                "defaultValues",
+                "configSim",
+                "logLevels",
+                "monitor"
+            ]
+        }
+    },
+    "required": [
+        "StartScript",
+        "Agent",
+        "Gym",
+        "ns3Sim"
+    ]
+}

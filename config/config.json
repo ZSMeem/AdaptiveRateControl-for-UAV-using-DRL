@@ -1,0 +1,152 @@
+{
+  "StartScript": {
+    "start": "agent",
+    "simFile": "rlsim",
+    "debugLevel": "INFO"
+  },
+  "Agent": {
+    "newPolicy": true,
+    "logSteps": true,
+    "actionDebug": false,
+    "debugLevel": "INFO",
+    "hyperParameters": {
+      "fullyConnectedLayer": "32,32",
+      "numEvalEpisodes": 1,
+      "numTrainEpisodes": 20,
+      "replayBufferMaxLength": 1000000,
+      "batchSize": 64,
+      "learningRate": 0.001,
+      "discount": 0.5,
+      "epsilon": {
+        "decaySteps": 20000,
+        "finalValue": 0.1,
+        "evalValue": 0
+      }
+    }
+  },
+  "Gym": {
+    "logLevels": {
+      "ERROR": true,
+      "WARN": true,
+      "INFO": true,
+      "DEBUG": false
+    },
+    "bypass": false,
+    "version": "dara",
+    "decisionInterval": 0.1,
+    "drl-la": {
+      "rCoef": 0.51,
+      "giCoef": 0.39,
+      "cbCoef": 0.1
+    }
+  },
+  "ns3Sim": {
+    "logLevels": {
+      "ERROR": true,
+      "WARN": true,
+      "INFO": true,
+      "DEBUG": false
+    },
+    "defaultValues": {
+      "nodes": 2,
+      "nodeID": {
+        "drl": 0,
+        "tx": 0,
+        "rx": 1,
+        "relay": 2
+      },
+      "simDuration": 60,
+      "udpDataRate": "70Mbps",
+      "udpDataRateList": ["30Mbps", "30Mbps", "30Mbps"],
+      "txpower": 20,
+      "antennaGain": 0,
+      "channelBW": 20,
+      "freqMHz": 5180,
+      "ricianKfactordB": 13,
+      "simSeed": 1,
+      "simRun": 1,
+      "openGymPort": 5555
+    },
+    "configSim": {
+      "simType": "train",
+      "raAlg": "drl",
+      "mobility": {
+        "mobModel": "moveaway",
+        "initPosType": "manual",
+        "initManual": [
+          [10.0, 0.0, 0.0],
+          [0.0, 0.0, 0.0],
+          [0.0, 0.0, 0.0]
+        ],
+        "maxRandom": [1000.0, 0.0, 0.0],
+        "maxVelocity": 14,
+        "changeFrequency": 10
+      },
+      "wifiStandard": "n",
+      "trafficProtocol": "udp",
+      "fixedMCS": 7,
+      "propagationLoss": "friis",
+      "enableRelayRoutes": false,
+      "enableFrameAggregation": false,
+      "enableProbingApp": false,
+      "enableFlowMonitor": true,
+      "enableGym": false,
+      "genPCAP": false,
+      "path": "/scratch/raterl/",
+      "ofdmDataRates": [
+        "OfdmRate6Mbps",
+        "OfdmRate9Mbps",
+        "OfdmRate12Mbps",
+        "OfdmRate18Mbps",
+        "OfdmRate24Mbps",
+        "OfdmRate36Mbps",
+        "OfdmRate48Mbps",
+        "OfdmRate54Mbps"
+      ],
+      "htDataRates": [
+        "HtMcs0",
+        "HtMcs1",
+        "HtMcs2",
+        "HtMcs3",
+        "HtMcs4",
+        "HtMcs5",
+        "HtMcs6",
+        "HtMcs7"
+      ],
+      "vhtDataRates": [
+        "VhtMcs0",
+        "VhtMcs1",
+        "VhtMcs2",
+        "VhtMcs3",
+        "VhtMcs4",
+        "VhtMcs5",
+        "VhtMcs6",
+        "VhtMcs7",
+        "VhtMcs8",
+        "VhtMcs9"
+      ],
+      "PositionOptions": [
+        0,
+        1,
+        2
+      ],
+      "PositionIncrement": 50,
+      "GuardInterval": [
+        400,
+        800
+      ],
+      "ChannelBandwidth": [
+        20,
+        40,
+        80
+      ]
+    },
+    "monitor":{
+      "frequency": 1,
+      "throughput": true,
+      "positions": true,
+      "distances": true,
+      "nlinks": 1
+    }
+  }
+}
