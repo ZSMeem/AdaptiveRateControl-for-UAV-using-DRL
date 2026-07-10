@@ -244,7 +244,7 @@ namespace ns3
   {
     json jsonConfig;
     std::ifstream i;
-    i.open ("scratch/raterl/config/config.json");
+    i.open ("scratch/RateRL/config/config.json");
     if (i)
         i >> jsonConfig;
     else

@@ -1,41 +1,146 @@
-# RateRL Framework Project
+# Adaptive Rate Control for UAV Communication Networks Using Deep Reinforcement Learning
 
-This project repository holds the source code developed for RateRL, using the [network simulator 3 (ns-3)](https://www.nsnam.org), [ns3-gym](https://github.com/tkn-tub/ns3-gym), [json](https://github.com/nlohmann/json) and [TF-Agents](https://www.tensorflow.org/agents/) 3rd party libraries. RateRL objective is to assist the researchers during the implementation and validation phases of RL-based RA algorithms in a standardised manner, to facilitate the comparison between algorithms for future solutions.
+> Research implementation extending [RateRL](https://github.com/INESCTEC/RateRL) with UAV-specific contributions for link rate adaptation in Flying Ad-hoc Networks (FANETs).
 
-Copyright (C) 2023, INESC TEC. This project is licensed under the terms of the *[GNU General Public Licence (GPL) v3.0](LICENSE)*
+---
 
-## Authors
+## Overview
 
-This project is authored by:
+This project proposes a Deep Reinforcement Learning (DRL) based rate adaptation algorithm tailored for UAV communication networks. It builds on the RateRL/DARA framework and addresses limitations of existing algorithms (DARA, TARA) in UAV-specific scenarios.
 
-* Ruben Queiros, Luis Ferreira, Helder Fontes, Rui Campos [INESC TEC, Portugal]
+The agent learns to select the optimal IEEE 802.11n Modulation and Coding Scheme (MCS) to maximize throughput under dynamic UAV channel conditions, using richer state information and a more realistic channel model than prior work.
 
-## RateRL Setup
+---
 
-The instructions to set-up and run this framework are explained below.
+## Research Contributions
 
-### [Installing RateRL](install/installation.md) 
+| # | Contribution | Description |
+|---|---|---|
+| 1 | **Multi-dimensional Observation Space** | Extend from 1-D (SNR only) to 4-D: [SNR, packet loss rate, previous MCS, distance] |
+| 2 | **Rician Fading Channel** | Replace Friis path loss with Rician fading to model UAV line-of-sight links |
+| 3 | **3D UAV Mobility** | Replace ground-based linear motion with 3D random waypoint UAV mobility |
+| 4 | **Hyperparameter Tuning** | Larger network, more training episodes, higher discount factor for richer state |
 
-### Running RateRL
+---
 
-To run RateRL with the default [configuration](config/config.json), run the following command:
+## How This Compares to Prior Work
+
+| Paper | Observation | Channel | Mobility |
+|---|---|---|---|
+| DARA (Queiros et al., 2022) | 1-D SNR | Friis | Ground, random 0–600 m |
+| TARA (Queiros et al., 2023) | Trajectory-based | Friis | Ground, linear |
+| **This work** | 4-D (SNR, PLR, prev-MCS, distance) | Rician fading | 3D UAV random waypoint |
+
+---
+
+## Built On
+
+- **RateRL** — Queiros et al., INESC TEC. [GitHub](https://github.com/INESCTEC/RateRL) — GPL-3.0
+- **ns-3** (v3.38) — Network simulator
+- **ns3-gym** — OpenAI Gym interface for ns-3
+- **TF-Agents** — DQN implementation (Python)
+
+---
+
+## Installation
+
+Follow the setup guide in [`install/installation.md`](install/installation.md).
+
+**Requirements:**
+- ns-3.38 with ns3-gym and ns3-ai contrib modules
+- Python 3.8 via conda environment `raterl`
+- TensorFlow, TF-Agents, ns3gym, coloredlogs
+
+---
+
+## Usage
+
+All runs use `run.sh`, which saves the full simulation log to the result folder automatically.
+
+**Train the DRL agent:**
+```bash
+./run.sh --simType train --raAlg drl
 ```
-$ python start_script.py 
-```
-Override [configuration](config/config.json) examples: 
-```shell
-python start_script.py --simType train 
-python start_script.py --raAlg dara  
-```
-Specify **simulation results** directory name: 
-```shell
-python start_script.py --dir example_name 
+
+**Evaluate trained agent:**
+```bash
+./run.sh --simType eval --raAlg drl
 ```
 
-If you want to tweak the simulation, changing the **Rate Adaptation Algorithm** configured, as well as the **Simulation Random Seed**, consider the following Command Line Arguments: 
+**Evaluate baselines (no training needed):**
+```bash
+./run.sh --simType eval --raAlg min --start sim   # Minstrel-HT
+./run.sh --simType eval --raAlg id  --start sim   # Ideal
+```
 
-## Cite this project.
+Each run creates a timestamped folder under `results/`:
+```
+results/t20240101120000/
+  throughput.csv    — per-second throughput for each node
+  positions.csv     — node positions over time
+  distances.csv     — inter-node distance over time
+  logSteps.csv      — agent action, observation, reward at each step
+  simulation.log    — full terminal output
+  config.json       — exact config used for this run
+```
 
-If you would like to use this code, please cite it as follows:
+---
 
-* TODO Update with ArXiv
+## Configuration
+
+All parameters are in [`config/config.json`](config/config.json). Key settings:
+
+| Parameter | Config path | Example values |
+|---|---|---|
+| Mobility model | `ns3Sim.configSim.mobility.mobModel` | `random`, `moveaway`, `const` |
+| Channel model | `ns3Sim.configSim.propagationLoss` | `friis`, `rician` |
+| Training episodes | `Agent.hyperParameters.numTrainEpisodes` | `100`, `200` |
+| Network layers | `Agent.hyperParameters.fullyConnectedLayer` | `"32,32"`, `"64,64,64"` |
+| Discount factor | `Agent.hyperParameters.discount` | `0.5`, `0.9` |
+| Sim duration | `ns3Sim.defaultValues.simDuration` | `100` (seconds) |
+
+---
+
+## Results
+
+*(To be updated after experiments are complete)*
+
+Plain simulation — random mobility, 0–600 m, Friis channel (DARA baseline reproduction):
+
+| Algorithm | Avg Throughput (Mbit/s) | vs Minstrel-HT |
+|---|---|---|
+| Ideal | TBD | — |
+| DARA (reproduced) | TBD | TBD |
+| Minstrel-HT | TBD | baseline |
+| **This work** | TBD | TBD |
+
+---
+
+## Citation
+
+If you use this code, please also cite the original RateRL and DARA papers:
+
+```bibtex
+@article{queiros2022dara,
+  title   = {Wi-Fi Rate Adaptation using a Simple Deep Reinforcement Learning Approach},
+  author  = {Queiros, Ruben and Almeida, Eduardo Nuno and Fontes, Helder and Ruela, Jose and Campos, Rui},
+  journal = {arXiv preprint arXiv:2202.03997},
+  year    = {2022}
+}
+
+@article{queiros2023tara,
+  title   = {Trajectory-Aware Rate Adaptation for Flying Networks},
+  author  = {Queiros, Ruben and Ruela, Jose and Fontes, Helder and Campos, Rui},
+  journal = {arXiv preprint arXiv:2307.06905},
+  year    = {2023}
+}
+```
+
+---
+
+## License
+
+GNU General Public License v3.0 — see [LICENSE](LICENSE).
+
+This is required because the base framework (RateRL) is GPL-3.0 licensed.
+Original RateRL copyright: Copyright (C) 2023, INESC TEC.

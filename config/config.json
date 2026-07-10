@@ -12,10 +12,10 @@
     "hyperParameters": {
       "fullyConnectedLayer": "32,32",
       "numEvalEpisodes": 1,
-      "numTrainEpisodes": 20,
+      "numTrainEpisodes": 100,
       "replayBufferMaxLength": 1000000,
       "batchSize": 64,
-      "learningRate": 0.001,
+      "learningRate": 0.01,
       "discount": 0.5,
       "epsilon": {
         "decaySteps": 20000,
@@ -55,7 +55,7 @@
         "rx": 1,
         "relay": 2
       },
-      "simDuration": 60,
+      "simDuration": 100,
       "udpDataRate": "70Mbps",
       "udpDataRateList": ["30Mbps", "30Mbps", "30Mbps"],
       "txpower": 20,
@@ -71,16 +71,16 @@
       "simType": "train",
       "raAlg": "drl",
       "mobility": {
-        "mobModel": "moveaway",
+        "mobModel": "random",
         "initPosType": "manual",
         "initManual": [
-          [10.0, 0.0, 0.0],
+          [0.0, 0.0, 0.0],
           [0.0, 0.0, 0.0],
           [0.0, 0.0, 0.0]
         ],
-        "maxRandom": [1000.0, 0.0, 0.0],
-        "maxVelocity": 14,
-        "changeFrequency": 10
+        "maxRandom": [600.0, 0.0, 0.0],
+        "maxVelocity": 1000,
+        "changeFrequency": 2
       },
       "wifiStandard": "n",
       "trafficProtocol": "udp",

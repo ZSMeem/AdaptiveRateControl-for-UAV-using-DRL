@@ -101,6 +101,9 @@ def argument_parser(json_configs):
                         default=1)
     parser.add_argument('--layers', dest='fullyConnectedLayer', type=str,
                         default=fullyConnectedLayer)
+    parser.add_argument('--start', dest='start', type=str,
+                        default=json_configs['StartScript']['start'],
+                        help='sim: run ns-3 only (for MIN/ID baselines); agent: run DRL agent (default)')
 
     argparse.ArgumentParser()
     args = parser.parse_args()
@@ -223,7 +226,7 @@ def main():
                                     str(args.dir)], check=True,
                                     stdout=subprocess.PIPE).stdout.decode()
 
-    start = json_configs["StartScript"]["start"]
+    start = args.start
     # Create the simulation arguments
     #ns3-ai automatically puts the "--". This was the fastest way to get it working
     sim_args = { 

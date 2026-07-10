@@ -130,8 +130,8 @@ Ptr<OpenGymDataContainer>
 MyGymEnv::GetObservation ()
 {
   Ptr<OpenGymBoxContainer<float>> box = CreateObject<OpenGymBoxContainer<float>> (this->obShape); 
-  //box->AddValue (CalcSnrObservation(this->config, this->nSuccess, this->avgSNR));
-  box->AddValue(CalcDistanceObservation());
+  box->AddValue (CalcSnrObservation(this->config, this->nSuccess, this->avgSNR));
+  //box->AddValue(CalcDistanceObservation());
   return box;
 }
 

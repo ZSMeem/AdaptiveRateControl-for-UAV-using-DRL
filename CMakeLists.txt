@@ -27,6 +27,6 @@ build_exec(
                     ${ns3-libs}
                     ${ns3-contrib-libs}
 
-  EXECUTABLE_DIRECTORY_PATH ${CMAKE_OUTPUT_DIRECTORY}/scratch/raterl
+  EXECUTABLE_DIRECTORY_PATH ${CMAKE_OUTPUT_DIRECTORY}/scratch/RateRL
 )
 endforeach()
