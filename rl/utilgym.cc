@@ -166,6 +166,23 @@ namespace ns3
   }
 
   float
+  CalcPacketLossObservation(float nSuccess, float nAttempts)
+  {
+    if (nAttempts == 0)
+      return 0.0f;
+    float lossRate = 1.0f - (nSuccess / nAttempts);
+    // clamp to [0,1] defensively
+    return std::max(0.0f, std::min(1.0f, lossRate));
+  }
+
+  float
+  CalcMcsObservation(uint32_t prevMcs)
+  {
+    const float maxMcs = 7.0f;  // HT MCS 0–7
+    return static_cast<float>(prevMcs) / maxMcs;
+  }
+
+  float
   CalcSnrObservation(json config, float nFrameSuc, float avgSNR)
   {
     float snr;

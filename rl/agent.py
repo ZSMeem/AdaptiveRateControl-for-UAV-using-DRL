@@ -53,7 +53,8 @@ def train_policy(agent_configs, env, ns3_gym_env, policy, buffer, dataset, agent
         while not time_step.is_last():
             time_step = env.current_time_step()
             action_step = policy.action(time_step)
-            logging.info("Action: %i | Observation: %.2f | Reward: %.2f" % (action_step.action.numpy()[0], time_step.observation.numpy()[0][0], time_step.reward.numpy()[0]))
+            obs = time_step.observation.numpy()[0]  # [snr, loss, mcs, dist]
+            logging.info("Action: %i | Obs: [snr=%.2f loss=%.2f mcs=%.2f dist=%.2f] | Reward: %.2f" % (action_step.action.numpy()[0], obs[0], obs[1], obs[2], obs[3], time_step.reward.numpy()[0]))
             next_time_step = env.step(action_step.action)
             traj = trajectory.from_transition(
                 time_step, action_step, next_time_step)
@@ -87,14 +88,16 @@ def eval_policy(agent_configs, environment, policy, path, dara):
             if (rep == 5 and agent_configs['actionDebug']):
                 print("The action was: " + str(action_step.action.numpy()[0]))
                 print("The Observation was: " +
-                      str(time_step.observation.numpy()[0][0]))
+                      str(time_step.observation.numpy()[0]))  # all 4 dims
                 print("The reward was: " + str(time_step.reward.numpy()[0]))
                 rep = 0
             if agent_configs['logSteps']:
+                obs = time_step.observation.numpy()[0]  # shape (4,): [snr, loss, mcs, dist]
+                obs_str = ";".join(str(round(float(o), 4)) for o in obs)
                 with open(path+'/logSteps.csv', 'a', encoding="utf-8") as file:
                     sys.stdout = file
                     print(str(n_steps) + ";" + str(time_step.reward.numpy()[0])
-                          + ";" + str(time_step.observation.numpy()[0][0]) + ";"
+                          + ";" + obs_str + ";"
                           + str(action_step.action.numpy()[0]))
                     sys.stdout = original_stdout
 

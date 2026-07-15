@@ -75,7 +75,7 @@ MyGymEnv::MyGymEnv (json config, std::string path)
   
   this->decision_interval = Seconds (config["Gym"]["decisionInterval"].get<double> ());
   Simulator::Schedule (Seconds (2.1), &MyGymEnv::ScheduleNextStateRead, this);
-  this->obShape = {1,}; 
+  this->obShape = {4,};  // [SNR, packet_loss_rate, previous_MCS, distance]
 
   this->avgDataRate = 0;
   this->nSuccess = 0;
@@ -83,6 +83,7 @@ MyGymEnv::MyGymEnv (json config, std::string path)
 
   this->avgSNR = 0;
   this->snrCounter = 0;
+  this->prevMcs = 0;
 
   ReqCheck(config);
 
@@ -122,6 +123,9 @@ bool
 MyGymEnv::ExecuteActions (Ptr<OpenGymDataContainer> action)
 {
   NS_LOG_DEBUG("DEBUG: Action ID: " << action);
+  // Record chosen MCS so GetObservation can include it as previous_MCS next step
+  Ptr<OpenGymDiscreteContainer> discrete = DynamicCast<OpenGymDiscreteContainer>(action);
+  this->prevMcs = discrete->GetValue();
   ApplyAction(this->config, action);
   return true;
 }
@@ -129,9 +133,11 @@ MyGymEnv::ExecuteActions (Ptr<OpenGymDataContainer> action)
 Ptr<OpenGymDataContainer>
 MyGymEnv::GetObservation ()
 {
-  Ptr<OpenGymBoxContainer<float>> box = CreateObject<OpenGymBoxContainer<float>> (this->obShape); 
-  box->AddValue (CalcSnrObservation(this->config, this->nSuccess, this->avgSNR));
-  //box->AddValue(CalcDistanceObservation());
+  Ptr<OpenGymBoxContainer<float>> box = CreateObject<OpenGymBoxContainer<float>> (this->obShape);
+  box->AddValue(CalcSnrObservation(this->config, this->nSuccess, this->avgSNR));
+  box->AddValue(CalcPacketLossObservation(this->nSuccess, this->nAttempts));
+  box->AddValue(CalcMcsObservation(this->prevMcs));
+  box->AddValue(CalcDistanceObservation());
   return box;
 }
 

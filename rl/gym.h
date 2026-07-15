@@ -73,6 +73,7 @@ private:
   std::vector<uint32_t> obShape;
   float avgDataRate, avgSNR, nSuccess, nAttempts;
   int snrCounter, rateCounter;
+  uint32_t prevMcs;   // MCS chosen in the previous decision step
   std::ofstream snrlog;
 };
 

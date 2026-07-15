@@ -86,14 +86,14 @@
                             "description": "Number of evaluation episodes.",
                             "default": 1,
                             "minimum": 1,
-                            "maximum": 99
+                            "maximum": 10000
                         },
                         "numTrainEpisodes": {
                             "type": "integer",
                             "description": "Number of train episodes.",
                             "default": 1,
                             "minimum": 1,
-                            "maximum": 99
+                            "maximum": 10000
                         },
                         "replayBufferMaxLength": {
                             "type": "integer",

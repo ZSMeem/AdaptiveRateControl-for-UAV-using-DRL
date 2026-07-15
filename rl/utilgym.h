@@ -41,6 +41,21 @@ void ApplyAction(json config, Ptr<OpenGymDataContainer> action);
 float CalcDistanceObservation();
 
 /**
+ * @brief Calculates the packet loss rate for the current decision interval.
+ * @param nSuccess Number of successfully received frames this step.
+ * @param nAttempts Number of transmitted frames this step.
+ * @return packet loss rate in [0, 1].  0 = no loss, 1 = total loss.
+ */
+float CalcPacketLossObservation(float nSuccess, float nAttempts);
+
+/**
+ * @brief Normalizes the previous MCS index to [0, 1].
+ * @param prevMcs MCS index chosen in the last decision step (0–7 for HT).
+ * @return normalized MCS value in [0, 1].
+ */
+float CalcMcsObservation(uint32_t prevMcs);
+
+/**
  * @brief Calculates the SNR observation from ns-3, depending on Gym Version
  * @param config JSON config file.
  * @param nFrameSuc Number of successfully transmitted frames.
