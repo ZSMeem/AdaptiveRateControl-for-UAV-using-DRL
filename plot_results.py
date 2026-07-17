@@ -9,7 +9,7 @@ Usage:
 
 Example:
     python3 plot_results.py results/t20260710174141
-    python3 plot_results.py results/e20260714165428
+    python3 plot_results.py results/eval_dara
 """
 
 import argparse
