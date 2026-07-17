@@ -17,11 +17,17 @@ cd "$SCRIPT_DIR"
 
 # ── argument defaults ──────────────────────────────────────────────────────────
 ALG=${1:-min}
-N_EPISODES=${2:-100}
+N_EPISODES=${2:-1}
 START_SEED=${3:-1}
+MOB_MODEL=${4:-random}
 
 if [[ "$ALG" != "min" && "$ALG" != "id" ]]; then
     echo "ERROR: <alg> must be 'min' or 'id'. Got: $ALG"
+    exit 1
+fi
+
+if [[ "$MOB_MODEL" != "random" && "$MOB_MODEL" != "moveaway" ]]; then
+    echo "ERROR: <mobModel> must be 'random' or 'moveaway'. Got: $MOB_MODEL"
     exit 1
 fi
 
@@ -33,7 +39,7 @@ if [[ "$CONDA_DEFAULT_ENV" != "raterl" ]]; then
 fi
 
 # ── result directory ───────────────────────────────────────────────────────────
-DIR_NAME="DARA_Reproduction/eval_${ALG}"
+DIR_NAME="DARA_Reproduction/eval_${ALG}_${MOB_MODEL}"
 RESULT_DIR="results/$DIR_NAME"
 LOG_FILE="$RESULT_DIR/run_baseline.log"
 
@@ -41,6 +47,7 @@ mkdir -p "$RESULT_DIR"
 cp config/config.json "$RESULT_DIR/"
 
 echo "Algorithm  : $ALG"
+echo "Mobility   : $MOB_MODEL"
 echo "Episodes   : $N_EPISODES  (seeds $START_SEED to $((START_SEED + N_EPISODES - 1)))"
 echo "Result dir : $RESULT_DIR"
 echo ""
@@ -55,6 +62,7 @@ for SEED in $(seq $START_SEED $END_SEED); do
         --raAlg "$ALG" \
         --simType train \
         --simSeed "$SEED" \
+        --mobModel "$MOB_MODEL" \
         --dir "$DIR_NAME" \
         2>&1 | grep -v "^$" | tail -3
 done 2>&1 | tee -a "$LOG_FILE"

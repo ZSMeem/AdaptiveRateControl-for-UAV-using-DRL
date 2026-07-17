@@ -211,6 +211,7 @@ namespace ns3
     std::string simType = config["ns3Sim"]["configSim"]["simType"].get<std::string> ();
     std::string raAlg = config["ns3Sim"]["configSim"]["raAlg"].get<std::string> ();
     std::string path = config["ns3Sim"]["configSim"]["path"].get<std::string> ();
+    std::string mobModel = config["ns3Sim"]["configSim"]["mobility"]["mobModel"].get<std::string> ();
     bool enableGym = config["ns3Sim"]["configSim"]["enableGym"].get<bool> ();
 
     CommandLine cmd; // EVERY PARAMETER CAN BE OVERWRITTEN BY PASSING IT AS ARGUMENT
@@ -222,6 +223,7 @@ namespace ns3
     cmd.AddValue ("simType", "eval for Evaluation and train for Training", simType);
     cmd.AddValue ("raAlg", "dara, min, id, fixed", raAlg);
     cmd.AddValue ("path", "File path to save the logs", path); // null in .json
+    cmd.AddValue ("mobModel", "random, moveaway, waypoint, rwaypoint, const", mobModel);
     cmd.AddValue ("enableGym", "Bool that enables ns3gym", enableGym); //default false... but if sim starts from agent.py it is true.
     cmd.Parse (argc, argv);
 
@@ -233,6 +235,7 @@ namespace ns3
     config["ns3Sim"]["configSim"]["simType"] = simType;
     config["ns3Sim"]["configSim"]["raAlg"] = raAlg;
     config["ns3Sim"]["configSim"]["path"] = path;
+    config["ns3Sim"]["configSim"]["mobility"]["mobModel"] = mobModel;
     config["ns3Sim"]["configSim"]["enableGym"] = enableGym;
 
     NS_LOG_INFO("INFO: Configuring CLI... Ok!");

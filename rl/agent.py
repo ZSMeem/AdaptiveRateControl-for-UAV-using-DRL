@@ -200,4 +200,5 @@ def init(config_list):
         subprocess.run(["cp", "-r", ckpt_dir, log_file_path], check=True)
         print("Saved Checkpoint!")
 
+    ns3_gym_env.close()
     logging.info("Finished Agent.")

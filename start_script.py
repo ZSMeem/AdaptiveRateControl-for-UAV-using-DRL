@@ -104,6 +104,9 @@ def argument_parser(json_configs):
     parser.add_argument('--start', dest='start', type=str,
                         default=json_configs['StartScript']['start'],
                         help='sim: run ns-3 only (for MIN/ID baselines); agent: run DRL agent (default)')
+    parser.add_argument('--mobModel', dest='mobModel', type=str,
+                        default=sim_configs['mobility']['mobModel'],
+                        help='mobility model: random (default) or moveaway')
 
     argparse.ArgumentParser()
     args = parser.parse_args()
@@ -229,11 +232,12 @@ def main():
     start = args.start
     # Create the simulation arguments
     #ns3-ai automatically puts the "--". This was the fastest way to get it working
-    sim_args = { 
+    sim_args = {
             "simSeed" : args.simSeed,
             "raAlg": args.raAlg,
             "simType": args.simType,
             "fixedMCS": args.mcs,
+            "mobModel": args.mobModel,
             "path": log_file_path,
     }
 

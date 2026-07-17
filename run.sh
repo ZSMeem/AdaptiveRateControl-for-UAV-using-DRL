@@ -3,8 +3,8 @@
 # (Python agent + ns-3 simulation lines) to simulation.log in the result folder.
 #
 # Usage:  ./run.sh [same args as start_script.py]
-# Example: ./run.sh --simType eval --raAlg drl
-#          ./run.sh --simType train --raAlg drl --nTrainEps 200
+# Example: ./run.sh --simType train --raAlg drl --mobModel moveaway --dir DARA_Reproduction/train_dara_moveaway
+#          ./run.sh --simType eval  --raAlg drl --mobModel random    --dir DARA_Reproduction/eval_dara_random
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
@@ -16,15 +16,24 @@ if [[ "$CONDA_DEFAULT_ENV" != "raterl" ]]; then
     conda activate raterl
 fi
 
-# Determine folder prefix from --simType argument (default: train)
-SIMTYPE="train"
-for arg in "$@"; do
-    [[ "$arg" == "eval" || "$arg" == "--simType=eval" ]] && SIMTYPE="eval"
+# ── parse --dir from arguments ─────────────────────────────────────────────────
+DIR_NAME=""
+args=("$@")
+i=0
+while [[ $i -lt ${#args[@]} ]]; do
+    if [[ "${args[$i]}" == "--dir" ]]; then
+        DIR_NAME="${args[$((i+1))]}"
+        break
+    fi
+    i=$((i+1))
 done
-[[ "$SIMTYPE" == "eval" ]] && PREFIX="e" || PREFIX="t"
 
-# Pre-create the result folder so we can tee directly into it
-DIR_NAME="${PREFIX}$(date +%Y%m%d%H%M%S)"
+if [[ -z "$DIR_NAME" ]]; then
+    echo "ERROR: --dir <folder_name> is required."
+    echo "Example: ./run.sh --simType train --raAlg drl --mobModel moveaway --dir DARA_Reproduction/train_dara_moveaway"
+    exit 1
+fi
+
 RESULT_DIR="results/$DIR_NAME"
 mkdir -p "$RESULT_DIR"
 LOG_FILE="$RESULT_DIR/simulation.log"
@@ -34,7 +43,7 @@ echo "Log file:      $LOG_FILE"
 echo ""
 
 # Run simulation — tee writes every line to terminal AND simulation.log simultaneously
-python start_script.py "$@" --dir "$DIR_NAME" 2>&1 | tee "$LOG_FILE"
+python start_script.py "$@" 2>&1 | tee "$LOG_FILE"
 
 echo ""
 echo "Done. Full log saved to: $LOG_FILE"
