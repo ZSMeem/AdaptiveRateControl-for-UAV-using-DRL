@@ -55,33 +55,124 @@ Follow the setup guide in [`install/installation.md`](install/installation.md).
 
 ## Usage
 
-All runs use `run.sh`, which saves the full simulation log to the result folder automatically.
+### Scripts
 
-**Train the DRL agent:**
+| Script | Purpose |
+|---|---|
+| `run.sh` | Run DARA (train or eval) — requires `--dir` |
+| `run_baseline.sh` | Run MIN or ID baseline for N episodes |
+| `compare_dara.py` | Generate DARA vs MIN vs ID comparison plots |
+| `plot_results.py` | Plot results for a single result folder |
+
+---
+
+### Scenario 1 — Moveaway (reproduces DARA paper Figure 3)
+
+Node moves steadily away from TX (10 m → 1100 m over 100 s).
+Compares DARA vs Minstrel HT vs Ideal on throughput-vs-time.
+
 ```bash
-./run.sh --simType train --raAlg drl
+# 1. Train DARA
+./run.sh --simType train --raAlg drl --mobModel moveaway --dir DARA_Reproduction/train_dara_moveaway
+
+# 2. Eval DARA (loads trained checkpoint)
+./run.sh --simType eval --raAlg drl --mobModel moveaway --dir DARA_Reproduction/eval_dara_moveaway
+
+# 3. Eval Minstrel HT
+./run_baseline.sh min 1 1 moveaway
+# saves to: results/DARA_Reproduction/eval_min_moveaway/
+
+# 4. Eval Ideal
+./run_baseline.sh id 1 1 moveaway
+# saves to: results/DARA_Reproduction/eval_id_moveaway/
+
+# 5. Plot comparison
+python3 compare_dara.py \
+    --dara     results/DARA_Reproduction/eval_dara_moveaway \
+    --min      results/DARA_Reproduction/eval_min_moveaway \
+    --id       results/DARA_Reproduction/eval_id_moveaway \
+    --scenario moveaway \
+    --out      results/DARA_Reproduction/comparison_moveaway.png
 ```
 
-**Evaluate trained agent:**
+---
+
+### Scenario 2 — Random channel (reproduces DARA paper Figure 4)
+
+RX node jumps to a random position (0–600 m) every 2 seconds.
+Compares DARA vs Minstrel HT vs Ideal on CDF of throughput.
+
 ```bash
-./run.sh --simType eval --raAlg drl
+# 1. Train DARA
+./run.sh --simType train --raAlg drl --mobModel random --dir DARA_Reproduction/train_dara_random
+
+# 2. Eval DARA (loads trained checkpoint)
+./run.sh --simType eval --raAlg drl --mobModel random --dir DARA_Reproduction/eval_dara_random
+
+# 3. Eval Minstrel HT
+./run_baseline.sh min 1 1 random
+# saves to: results/DARA_Reproduction/eval_min_random/
+
+# 4. Eval Ideal
+./run_baseline.sh id 1 1 random
+# saves to: results/DARA_Reproduction/eval_id_random/
+
+# 5. Plot comparison
+python3 compare_dara.py \
+    --dara     results/DARA_Reproduction/eval_dara_random \
+    --min      results/DARA_Reproduction/eval_min_random \
+    --id       results/DARA_Reproduction/eval_id_random \
+    --scenario random \
+    --out      results/DARA_Reproduction/comparison_random.png
 ```
 
-**Evaluate baselines (no training needed):**
-```bash
-./run.sh --simType eval --raAlg min --start sim   # Minstrel-HT
-./run.sh --simType eval --raAlg id  --start sim   # Ideal
+---
+
+### Command reference
+
+**`run.sh`** — DARA agent (train or eval):
+```
+./run.sh --simType <train|eval>
+         --raAlg   <drl|min|id>
+         --mobModel <random|moveaway>
+         --dir     <result_folder_name>      ← required
+         [--simSeed <int>]
+         [--nTrainEps <int>]
 ```
 
-Each run creates a timestamped folder under `results/`:
+**`run_baseline.sh`** — MIN or ID baseline:
 ```
-results/t20240101120000/
-  throughput.csv    — per-second throughput for each node
-  positions.csv     — node positions over time
-  distances.csv     — inter-node distance over time
-  logSteps.csv      — agent action, observation, reward at each step
-  simulation.log    — full terminal output
-  config.json       — exact config used for this run
+./run_baseline.sh <alg> <n_episodes> <start_seed> <mobModel>
+
+  alg         : min | id
+  n_episodes  : number of simulation runs (default: 1)
+  start_seed  : random seed for first run (default: 1)
+  mobModel    : random | moveaway (default: random)
+
+Result folder: results/DARA_Reproduction/eval_<alg>_<mobModel>/
+```
+
+**`compare_dara.py`** — comparison plots:
+```
+python3 compare_dara.py \
+    --dara <path>   # DARA eval folder
+    --min  <path>   # Minstrel HT eval folder
+    --id   <path>   # Ideal eval folder
+    --out  <path>   # output PNG (default: results/DARA_Reproduction/comparison.png)
+```
+
+---
+
+### Result folder contents
+
+Each run saves to `results/<dir_name>/`:
+```
+throughput.csv    — per-second throughput for each node
+positions.csv     — node positions over time
+distances.csv     — inter-node distance over time
+logSteps.csv      — agent action, observation, reward at each step (eval only)
+simulation.log    — full terminal output
+config.json       — exact config used for this run
 ```
 
 ---

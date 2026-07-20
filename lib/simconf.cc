@@ -175,8 +175,8 @@ namespace ns3
     //TODO : Make waypoints definable in config.json (similar to initPosType)
     if (mobilityModel == "moveaway") 
       {
-        Waypoint w1 = (Waypoint (Seconds (2), Vector (10, 0, 0)));
-        Waypoint w2 = (Waypoint (Seconds (simDuration), Vector (1100, 0, 0)));
+        Waypoint w1 = (Waypoint (Seconds (2), Vector (5, 0, 0)));
+        Waypoint w2 = (Waypoint (Seconds (simDuration), Vector (820, 0, 0)));
         mob_model->AddWaypoint (w1);
         mob_model->AddWaypoint (w2);
       }

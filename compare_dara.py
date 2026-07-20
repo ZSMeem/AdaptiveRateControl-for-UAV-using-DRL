@@ -82,7 +82,7 @@ COLORS = {
 LABELS = {"DARA": "DARA", "MIN": "Minstrel HT", "ID": "Ideal"}
 
 
-def plot_cdf(datasets, ax):
+def plot_cdf(datasets, ax, scenario_label):
     """CDF of throughput across all episodes (replicates paper Figure 4)."""
     for key, vals in datasets.items():
         if not vals:
@@ -95,7 +95,7 @@ def plot_cdf(datasets, ax):
 
     ax.set_xlabel("Throughput (Mbit/s)", fontsize=11)
     ax.set_ylabel("CDF", fontsize=11)
-    ax.set_title("CDF of UDP Throughput — Random Channel Scenario", fontsize=11)
+    ax.set_title(f"CDF of UDP Throughput — {scenario_label}", fontsize=11)
     ax.set_ylim(0, 1)
     ax.legend(fontsize=9)
     ax.grid(True, alpha=0.3)
@@ -195,6 +195,9 @@ def main():
                         help="Path to Ideal RA eval result folder")
     parser.add_argument("--out",  default=os.path.join(base, "results/DARA_Reproduction/comparison.png"),
                         help="Output PNG path")
+    parser.add_argument("--scenario", default="random",
+                        choices=["random", "moveaway"],
+                        help="Which scenario: random (Figure 4) or moveaway (Figure 3)")
     args = parser.parse_args()
 
     print("Loading data...")
@@ -205,9 +208,6 @@ def main():
     print(f"  DARA : {len(dara_eps)} episodes")
     print(f"  MIN  : {len(min_eps)} episodes")
     print(f"  ID   : {len(id_eps)} episodes")
-
-    print(f"  MIN : {len(min_eps)} episodes")
-    print(f"  ID  : {len(id_eps)} episodes")
 
     datasets = {
         "DARA": flat_values(dara_eps),
@@ -233,14 +233,20 @@ def main():
 
     episode_sets = {"DARA": dara_eps, "MIN": min_eps, "ID": id_eps}
 
+    SCENARIO_LABELS = {
+        "random":   ("Random Channel Scenario", "Figure 4"),
+        "moveaway": ("Moveaway Scenario",        "Figure 3"),
+    }
+    scenario_label, fig_ref = SCENARIO_LABELS[args.scenario]
+
     # Build figure
     fig = plt.figure(figsize=(16, 12))
-    fig.suptitle("DARA vs Minstrel HT vs Ideal — Random Channel Scenario\n"
-                 "(Reproduction of DARA Paper Figure 4)",
+    fig.suptitle(f"DARA vs Minstrel HT vs Ideal — {scenario_label}\n"
+                 f"(Reproduction of DARA Paper {fig_ref})",
                  fontsize=13, fontweight="bold", y=0.99)
     gs = gridspec.GridSpec(2, 2, figure=fig, hspace=0.42, wspace=0.32)
 
-    plot_cdf(datasets,               fig.add_subplot(gs[0, :]))   # full-width top
+    plot_cdf(datasets,               fig.add_subplot(gs[0, :]), scenario_label)   # full-width top
     plot_timelines(episode_sets,     fig.add_subplot(gs[1, 0]))
     plot_bar_comparison(datasets,    fig.add_subplot(gs[1, 1]))
 

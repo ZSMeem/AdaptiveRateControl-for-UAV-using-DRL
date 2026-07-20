@@ -124,6 +124,8 @@ void
 MyWifiManager::DoReportFinalDataFailed (WifiRemoteStation *station)
 {
   NS_LOG_FUNCTION (this << station);
+  m_dataMode = WifiMode ("HtMcs0");
+  m_ctlMode  = WifiMode ("HtMcs0");
 }
 
 WifiTxVector

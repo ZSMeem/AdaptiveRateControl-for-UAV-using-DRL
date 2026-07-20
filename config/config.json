@@ -12,11 +12,11 @@
     "hyperParameters": {
       "fullyConnectedLayer": "32,32",
       "numEvalEpisodes": 1,
-      "numTrainEpisodes": 100,
+      "numTrainEpisodes": 50,
       "replayBufferMaxLength": 1000000,
       "batchSize": 64,
       "learningRate": 0.01,
-      "discount": 0.5,
+      "discount": 0.9,
       "epsilon": {
         "decaySteps": 20000,
         "finalValue": 0.1,
@@ -87,7 +87,7 @@
       "fixedMCS": 7,
       "propagationLoss": "friis",
       "enableRelayRoutes": false,
-      "enableFrameAggregation": false,
+      "enableFrameAggregation": true,
       "enableProbingApp": false,
       "enableFlowMonitor": true,
       "enableGym": false,
